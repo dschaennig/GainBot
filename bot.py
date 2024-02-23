@@ -306,7 +306,7 @@ def send_bw_history_graph(message):
     relevant_timestamps.sort()
 
     if amount_of_days != -1:
-        relevant_timestamps = relevant_timestamps[relevant_timestamps:]
+        relevant_timestamps = relevant_timestamps[- amount_of_days :]
 
     relevant_weights = []
     for this_timestamp in relevant_timestamps:
@@ -315,16 +315,20 @@ def send_bw_history_graph(message):
 
     prepared_timestamps = [ datetime.fromtimestamp(x) for x in relevant_timestamps]
 
+    plt.switch_backend('agg')
     plt.plot(prepared_timestamps, relevant_weights, 'o-')
     plt.ylabel("weight")
     plt.xlabel("time")
     #plt.savefig('./temp/' + str(message.from_user.id) + ".png")
+
     
     fig = plt.gcf()
     buf = io.BytesIO()
     fig.savefig(buf)
     buf.seek(0)
     img = Image.open(buf)
+
+    plt.clf()
 
     try:
         #photo_to_send = open('./temp/' + str(message.from_user.id) + '.png', 'rb')
