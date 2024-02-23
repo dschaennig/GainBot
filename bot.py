@@ -2,6 +2,10 @@ import telebot
 import json
 from datetime import datetime
 import pathlib
+from PIL import Image
+import io
+
+from matplotlib import pyplot as plt
 
 token_file = open("./consts/token.txt", "r")
 bot_token = token_file.read()
@@ -38,6 +42,8 @@ def send_helper(message):
         "/exercises Shows you all supported exercises in the databank and their abbreviation\n\n" +
         "/track\\_bw This lets you track your bodyweight with a simple message! Please use this format:\n" +
         "`/track_bw (kg/lbs) <weight>`\n\n" +
+        "/show\\_bw Shows a graphically illustrated history of your tracked weights. Please use this format:\n" +
+        "`/show_bw <number_of_last_tracked_weigh_ins>`, where the argument is optional. Without argument, I will show your whole history of weigh-ins:)\n\n" +
         "more commands to be added soon :)",
         parse_mode="markdown"
     )
@@ -257,7 +263,76 @@ def send_exercises(message):
     for key in dict_keys:
         resp += "\n" + key + " : " + exercises[key]
     bot.reply_to(message, resp)
-    
 
+@bot.message_handler(commands=["show_bw"])
+def send_bw_history_graph(message):
+    # message is in the following format:
+    # (
+    #   command : '/show_bw'
+    #   integer : <number of days> (optional)
+    # )
+    contents = message.text.split(' ')
+    if len(contents) == 1:
+        amount_of_days = -1
+    elif len(contents) == 2:
+        try:
+            amount_of_days = int(float(contents[1]))
+        except:
+            bot.reply_to(message, "You have given me something other than a number.\n" +
+                "Please give me a number for how many of the past bodyweight logs you want to see as a graph or give me nothing to use all logs :)")
+            return None  
+    else:
+        bot.reply_to(message, "You did not use that command correctly. Please use the correct format. Use /help to see the correct format for this command.")
+        return None
+    
+    if not pathlib.Path("./user_data/" + str(message.from_user.id) + ".json").is_file():
+        bot.reply_to(message, "You have not created a user file yet. Either track a lift or your bodyweight once to create a user file.\n" + 
+            "For help with that, use the /help command to see your options :)")
+        return None
+    
+    user_file = open('./user_data/' + str(message.from_user.id) + '.json', 'r')
+    user_json = json.load(user_file)
+    body_weight_history = user_json['body_weight']
+    user_file.close()
+
+    if len(list(body_weight_history.keys())) == 0:
+        bot.reply_to(message, "You have not tracked a bodyweight yet. To be able to create a graph of your bodyweight, you need to track your bodyweight first.\n" + 
+            "For help with that, use the /help command to see your options :)")
+        return None
+
+    all_weights = [body_weight_history[x] for x in body_weight_history.keys()]
+
+    relevant_timestamps = [x['time'] for x in all_weights]
+    relevant_timestamps.sort()
+
+    if amount_of_days != -1:
+        relevant_timestamps = relevant_timestamps[relevant_timestamps:]
+
+    relevant_weights = []
+    for this_timestamp in relevant_timestamps:
+        this_weight = list(filter((lambda x: x['time'] == this_timestamp), all_weights))[0]
+        relevant_weights.append(this_weight['body_weight'])
+
+    prepared_timestamps = [ datetime.fromtimestamp(x) for x in relevant_timestamps]
+
+    plt.plot(prepared_timestamps, relevant_weights, 'o-')
+    plt.ylabel("weight")
+    plt.xlabel("time")
+    #plt.savefig('./temp/' + str(message.from_user.id) + ".png")
+    
+    fig = plt.gcf()
+    buf = io.BytesIO()
+    fig.savefig(buf)
+    buf.seek(0)
+    img = Image.open(buf)
+
+    try:
+        #photo_to_send = open('./temp/' + str(message.from_user.id) + '.png', 'rb')
+        bot.send_photo(message.from_user.id, img)
+        return None
+    except Exception as error:
+        bot.reply_to(message, str(error))
+        return None
+    
 
 bot.infinity_polling()
