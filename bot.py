@@ -37,8 +37,8 @@ def send_helper(message):
         "Here are all the commands that i know :)\n\n\n" +
         "/start Gives you a nice little welcome message :)\n\n" +
         "/help Sends you this message here\n\n" +
-        "/add With this command you add your set to the database! Please use this format:\n" +
-        "`/add <exercise_abbreviation> (kg/lbs) <weight> <repetitions>`\n\n" +
+        "/track With this command you track your set to the database! Please use this format:\n" +
+        "`/track <exercise_abbreviation> (kg/lbs) <weight> <repetitions>`\n\n" +
         "/exercises Shows you all supported exercises in the databank and their abbreviation\n\n" +
         "/track\\_bw This lets you track your bodyweight with a simple message! Please use this format:\n" +
         "`/track_bw (kg/lbs) <weight>`\n\n" +
@@ -60,11 +60,11 @@ def send_user_id(message):
     bot.reply_to(message, "This is the date this message was sent: " + str(message.date) + '\n\n' + date_time.strftime("%d/%m/%Y, %H:%M:%S"))
 
 
-@bot.message_handler(commands=['add'])
+@bot.message_handler(commands=['track'])
 def add_exercise_to_db(message):
     # message format is like the following:
     # (
-    #   command :   '/add'
+    #   command :   '/track'
     #   string :    <exercise>
     #   string :    ('kg'/'lbs')
     #   float :     <weight>
@@ -84,7 +84,7 @@ def add_exercise_to_db(message):
                 "Please make sure to follow the right format, use /help to see more :)")
             return None
 
-    if contents[0] != '/add':
+    if contents[0] != '/track':
         bot.reply_to(message, "Something went wrong here")
         return None
     
@@ -306,22 +306,119 @@ def send_bw_history_graph(message):
     relevant_timestamps.sort()
 
     if amount_of_days != -1:
-        relevant_timestamps = relevant_timestamps[- amount_of_days :]
+        relevant_timestamps = relevant_timestamps[- amount_of_days : ]
 
     relevant_weights = []
     for this_timestamp in relevant_timestamps:
         this_weight = list(filter((lambda x: x['time'] == this_timestamp), all_weights))[0]
         relevant_weights.append(this_weight['body_weight'])
 
-    prepared_timestamps = [ datetime.fromtimestamp(x) for x in relevant_timestamps]
+    prepared_timestamps = [ datetime.fromtimestamp(x) for x in relevant_timestamps ]
 
+    plt.clf()
     plt.switch_backend('agg')
     plt.plot(prepared_timestamps, relevant_weights, 'o-')
     plt.ylabel("weight")
     plt.xlabel("time")
     #plt.savefig('./temp/' + str(message.from_user.id) + ".png")
 
+    fig = plt.gcf()
+    buf = io.BytesIO()
+    fig.savefig(buf)
+    buf.seek(0)
+    img = Image.open(buf)
+
+    plt.clf()
+
+    try:
+        #photo_to_send = open('./temp/' + str(message.from_user.id) + '.png', 'rb')
+        bot.send_photo(message.from_user.id, img)
+        return None
+    except Exception as error:
+        bot.reply_to(message, str(error))
+        return None
     
+
+
+@bot.message_handler(commands=["show"])
+def send_exc_history_graph(message):
+    # message is in the following format:
+    # (
+    #   command : '/show'
+    #   string  : '<exercise_abbreviation>'
+    #   integer : <number of days> (optional)
+    # )
+    contents = message.text.split(' ')
+
+    if contents[1] not in list(exercises.keys()):
+        bot.reply_to(message, "Sorry, the given exercise is not in my databank :(\n\n"+
+            "To view all available exercises, use the /exercises command!")
+        return None
+    this_exercise = contents[1]
+
+
+    if len(contents) == 2:
+        amount_of_days = -1
+    elif len(contents)== 3:
+        try:
+            amount_of_days = int(float(contents[2]))
+        except:
+            bot.reply_to(message, "You have given me something other than a number.\n" +
+                "Please give me a number for how many of the past set logs you want to see as a graph or give me nothing to use all logs :)")
+            return None
+    else:
+        bot.reply_to(message, "You did not use that command correctly. Please use the correct format. Use /help to see the correct format for this command.")
+        return None
+    
+    if not pathlib.Path("./user_data/" + str(message.from_user.id) + ".json").is_file():
+        bot.reply_to(message, "You have not created a user file yet. Either track a lift or your bodyweight once to create a user file.\n" + 
+            "For help with that, use the /help command to see your options :)")
+        return None
+    
+    user_file = open('./user_data/' + str(message.from_user.id) + '.json', 'r')
+    user_json = json.load(user_file)
+    all_sets = user_json['sets']
+    user_file.close()
+
+    if len(list(all_sets.keys())) == 0:
+        bot.reply_to(message, "You have not tracked a set yet. To be able to create a graph of your set progress, you need to track a set first.\n" + 
+            "For help with that, use the /help command to see your options :)")
+        return None
+    
+    # filter for the specific exercise given
+
+    all_sets_list = [all_sets[x] for x in all_sets.keys()]
+
+    chosen_exc_sets = list(filter((lambda x: x['exercise'] == this_exercise), all_sets_list))
+
+    relevant_timestamps = [x['time'] for x in chosen_exc_sets]
+    relevant_timestamps.sort()
+
+    if amount_of_days != -1:
+        relevant_timestamps = relevant_timestamps[ - amount_of_days : ]
+
+    relevant_weights = []
+    relevant_reps = []
+    for this_timestamp in relevant_timestamps:
+        this_weight = list(filter((lambda x: x['time'] == this_timestamp), chosen_exc_sets))[0]
+        relevant_weights.append(this_weight['weight'])
+        relevant_reps.append(this_weight['reps'])
+
+    formatted_reps_markers = ['$' + str(x) + '$' for x in relevant_reps]
+    formatted_timestamps =[ datetime.fromtimestamp(x) for x in relevant_timestamps ]
+
+    plt.clf()
+    plt.switch_backend('agg')
+
+    plt.plot(formatted_timestamps, relevant_weights, '-', color="darkkhaki")
+
+    for xp, yp, m in zip(
+        formatted_timestamps, relevant_weights, formatted_reps_markers):
+
+        plt.plot(xp, yp, 'k', marker=m)  
+    plt.ylabel("weight")
+    plt.xlabel("time")
+
     fig = plt.gcf()
     buf = io.BytesIO()
     fig.savefig(buf)
