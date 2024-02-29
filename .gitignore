@@ -1,3 +1,2 @@
 consts/token.txt
-user_data/
-!user_data/empty.txt
+user_data/*.json
