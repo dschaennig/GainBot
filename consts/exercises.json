@@ -77,6 +77,7 @@
         "mc" : "machine crunches",
         "cc" : "cable crunches",
         "hlr" : "hanging leg raises",
-        "llr" : "laying leg raises"
+        "llr" : "laying leg raises",
+        "wsu" : "weighted situps"
     }
 }
