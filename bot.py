@@ -319,7 +319,10 @@ def send_bw_history_graph(message):
 
     plt.clf()
     plt.switch_backend('agg')
-    plt.plot(prepared_timestamps, relevant_weights, 'o-')
+    plt.plot(prepared_timestamps, relevant_weights, 'o-', label="weight")
+
+    plt.legend(loc="upper left")
+    plt.grid(True, linestyle=":")
     plt.ylabel("weight")
     plt.xlabel("time")
     #plt.savefig('./temp/' + str(message.from_user.id) + ".png")
@@ -406,19 +409,17 @@ def send_exc_history_graph(message):
         relevant_weights.append(this_weight['weight'])
         relevant_reps.append(this_weight['reps'])
 
-    formatted_reps_markers = ['$' + str(x) + '$' for x in relevant_reps]
     formatted_timestamps =[ datetime.fromtimestamp(x) for x in relevant_timestamps ]
 
     plt.clf()
     plt.switch_backend('agg')
 
-    plt.plot(formatted_timestamps, relevant_weights, '-', color="darkkhaki")
+    plt.plot(formatted_timestamps, relevant_weights, '.-', color="darkkhaki", label="weight")
+    plt.plot(formatted_timestamps, relevant_reps, '.-', color="orange", label="reps")
 
-    for xp, yp, m in zip(
-        formatted_timestamps, relevant_weights, formatted_reps_markers):
-
-        plt.plot(xp, yp, 'k', marker=m)  
-    plt.ylabel("weight")
+    plt.legend(loc="upper left")
+    plt.grid(True, linestyle=":")
+    
     plt.xlabel("time")
 
     fig = plt.gcf()
