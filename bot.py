@@ -439,4 +439,135 @@ def send_exc_history_graph(message):
         return None
     
 
+
+
+
+@bot.message_handler(commands=["show_best"])
+def send_best_set_history_graph(message):
+    # message is in the following format:
+    # (
+    #   command : '/show_best'
+    #   string  : '<exercise_abbreviation>'
+    #   integer : <number of days> (optional)
+    # )
+    contents = message.text.split(' ')
+
+    if contents[1] not in list(exercises.keys()):
+        bot.reply_to(message, "Sorry, the given exercise is not in my databank :(\n\n"+
+            "To view all available exercises, use the /exercises command!")
+        return None
+    this_exercise = contents[1]
+
+
+    if len(contents) == 2:
+        amount_of_days = -1
+    elif len(contents)== 3:
+        try:
+            amount_of_days = int(float(contents[2]))
+        except:
+            bot.reply_to(message, "You have given me something other than a number.\n" +
+                "Please give me a number for how many of the past set logs you want to see as a graph or give me nothing to use all logs :)")
+            return None
+    else:
+        bot.reply_to(message, "You did not use that command correctly. Please use the correct format. Use /help to see the correct format for this command.")
+        return None
+    
+    if not pathlib.Path("./user_data/" + str(message.from_user.id) + ".json").is_file():
+        bot.reply_to(message, "You have not created a user file yet. Either track a lift or your bodyweight once to create a user file.\n" + 
+            "For help with that, use the /help command to see your options :)")
+        return None
+    
+    user_file = open('./user_data/' + str(message.from_user.id) + '.json', 'r')
+    user_json = json.load(user_file)
+    all_sets = user_json['sets']
+    user_file.close()
+
+    if len(list(all_sets.keys())) == 0:
+        bot.reply_to(message, "You have not tracked a set yet. To be able to create a graph of your set progress, you need to track a set first.\n" + 
+            "For help with that, use the /help command to see your options :)")
+        return None
+    
+    # filter for the specific exercise given
+
+    all_sets_list = [all_sets[x] for x in all_sets.keys()]
+
+    chosen_exc_sets = list(filter((lambda x: x['exercise'] == this_exercise), all_sets_list))
+
+    relevant_timestamps = [x['time'] for x in chosen_exc_sets]
+    relevant_timestamps.sort()
+
+    # now throw them into a dictionary, where they're grouped by days
+
+    timestamp_dict = {}
+
+    for timestamp in relevant_timestamps:
+        if (timestamp // (60*60*24)) not in timestamp_dict.keys():
+            timestamp_dict[timestamp // (60*60*24)] = []
+
+        current_list = timestamp_dict[timestamp // (60*60*24)]
+
+        current_list.append(timestamp)
+
+        timestamp_dict[timestamp // (60*60*24)] = current_list
+    
+    # now find the best set per day
+        
+    best_sets_timestamps = []
+    for key in timestamp_dict.keys():
+        sets_this_day = timestamp_dict[key]
+        #now find the best set in this. Criteria is biggest weight and then with this weight most reps
+
+        max_set = list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]            
+        for timestamp in sets_this_day:
+            if list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]['weight'] > max_set['weight']:
+                max_set = list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]
+            elif list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]['weight'] == max_set['weight']:
+                if list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]['reps'] > max_set['reps']:
+                    max_set = list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]
+
+        best_sets_timestamps.append(max_set['time'])
+
+
+    relevant_weights = []
+    relevant_reps = []
+
+    if amount_of_days != -1:
+        best_sets_timestamps = best_sets_timestamps[ - amount_of_days : ]
+
+    
+    for this_timestamp in best_sets_timestamps:
+        this_weight = list(filter((lambda x: x['time'] == this_timestamp), chosen_exc_sets))[0]
+        relevant_weights.append(this_weight['weight'])
+        relevant_reps.append(this_weight['reps'])
+
+    formatted_timestamps =[ datetime.fromtimestamp(x) for x in best_sets_timestamps ]
+
+    plt.clf()
+    plt.switch_backend('agg')
+
+    plt.plot(formatted_timestamps, relevant_weights, '.-', color="darkkhaki", label="weight")
+    plt.plot(formatted_timestamps, relevant_reps, '.-', color="orange", label="reps")
+
+    plt.legend(loc="upper left")
+    plt.grid(True, linestyle=":")
+    
+    plt.xlabel("time")
+
+    fig = plt.gcf()
+    buf = io.BytesIO()
+    fig.savefig(buf)
+    buf.seek(0)
+    img = Image.open(buf)
+
+    plt.clf()
+
+    try:
+        #photo_to_send = open('./temp/' + str(message.from_user.id) + '.png', 'rb')
+        bot.send_photo(message.from_user.id, img)
+        return None
+    except Exception as error:
+        bot.reply_to(message, str(error))
+        return None
+    
+
 bot.infinity_polling()
