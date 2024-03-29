@@ -80,6 +80,8 @@
         "cc" : "cable crunches",
         "hlr" : "hanging leg raises",
         "llr" : "laying leg raises",
-        "wsu" : "weighted situps"
+        "wsu" : "weighted situps",
+        "ibbe" : "incline bench back extensions",
+        "ibsb" : "incline bench side bends"
     }
 }
