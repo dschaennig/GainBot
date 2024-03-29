@@ -46,6 +46,8 @@ def send_helper(message):
         "`/show_bw <number_of_last_tracked_weigh_ins>`, where the argument is optional. Without argument, I will show your whole history of weigh-ins:)\n\n" +
         "/show Shows a graphically illustrated history of your tracked sets. Please use this format:\n" + 
         "`/show <exercise_abbreviation> <number_of_last_tracked_sets>` where the second argument is optional, and without it I will show you all sets :)\n\n" +
+        "/show\\_best Shows a graphically illustrated history of the best sets per day. Please use this format:\n" + 
+        "`/show_best <exercise_abbreviation> <number_of_last_tracked_sets>` where the second argument is optional, and without it I will show you all sets :)\n\n" +
         "more commands to be added soon :)",
         parse_mode="markdown"
     )
