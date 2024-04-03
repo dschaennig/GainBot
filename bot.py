@@ -357,13 +357,6 @@ def send_exc_history_graph(message):
     # )
     contents = message.text.split(' ')
 
-    if contents[1] not in list(exercises.keys()):
-        bot.reply_to(message, "Sorry, the given exercise is not in my databank :(\n\n"+
-            "To view all available exercises, use the /exercises command!")
-        return None
-    this_exercise = contents[1]
-
-
     if len(contents) == 2:
         amount_of_days = -1
     elif len(contents)== 3:
@@ -376,6 +369,12 @@ def send_exc_history_graph(message):
     else:
         bot.reply_to(message, "You did not use that command correctly. Please use the correct format. Use /help to see the correct format for this command.")
         return None
+    
+    if contents[1] not in list(exercises.keys()):
+        bot.reply_to(message, "Sorry, the given exercise is not in my databank :(\n\n"+
+            "To view all available exercises, use the /exercises command!")
+        return None
+    this_exercise = contents[1]
     
     if not pathlib.Path("./user_data/" + str(message.from_user.id) + ".json").is_file():
         bot.reply_to(message, "You have not created a user file yet. Either track a lift or your bodyweight once to create a user file.\n" + 
@@ -454,13 +453,6 @@ def send_best_set_history_graph(message):
     # )
     contents = message.text.split(' ')
 
-    if contents[1] not in list(exercises.keys()):
-        bot.reply_to(message, "Sorry, the given exercise is not in my databank :(\n\n"+
-            "To view all available exercises, use the /exercises command!")
-        return None
-    this_exercise = contents[1]
-
-
     if len(contents) == 2:
         amount_of_days = -1
     elif len(contents)== 3:
@@ -473,6 +465,13 @@ def send_best_set_history_graph(message):
     else:
         bot.reply_to(message, "You did not use that command correctly. Please use the correct format. Use /help to see the correct format for this command.")
         return None
+    
+    if contents[1] not in list(exercises.keys()):
+        bot.reply_to(message, "Sorry, the given exercise is not in my databank :(\n\n"+
+            "To view all available exercises, use the /exercises command!")
+        return None
+    this_exercise = contents[1]
+
     
     if not pathlib.Path("./user_data/" + str(message.from_user.id) + ".json").is_file():
         bot.reply_to(message, "You have not created a user file yet. Either track a lift or your bodyweight once to create a user file.\n" + 
