@@ -521,11 +521,11 @@ def send_best_set_history_graph(message):
 
         max_set = list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]            
         for timestamp in sets_this_day:
-            if list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]['weight'] > max_set['weight']:
-                max_set = list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]
-            elif list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]['weight'] == max_set['weight']:
-                if list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]['reps'] > max_set['reps']:
-                    max_set = list(filter((lambda x: x['time'] == sets_this_day[0]), chosen_exc_sets))[0]
+            if list(filter((lambda x: x['time'] == timestamp), chosen_exc_sets))[0]['weight'] > max_set['weight']:
+                max_set = list(filter((lambda x: x['time'] == timestamp), chosen_exc_sets))[0]
+            elif list(filter((lambda x: x['time'] == timestamp), chosen_exc_sets))[0]['weight'] == max_set['weight']:
+                if list(filter((lambda x: x['time'] == timestamp), chosen_exc_sets))[0]['reps'] > max_set['reps']:
+                    max_set = list(filter((lambda x: x['time'] == timestamp), chosen_exc_sets))[0]
 
         best_sets_timestamps.append(max_set['time'])
 
