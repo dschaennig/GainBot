@@ -582,10 +582,10 @@ def send_best_set_history_graph(message):
 
     if message.from_user.id == 62435438:
         try:
-            ip = ip.get()
+            ip_reply = ip.get()
         except ValueError as e:
-            ip = e
-        bot.reply_to(message, str(ip))
+            ip_reply = e
+        bot.reply_to(message, str(ip_reply))
     else:
         bot.reply_to(message, "You don't have that permission")
 
