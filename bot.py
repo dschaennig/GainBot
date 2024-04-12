@@ -4,6 +4,7 @@ from datetime import datetime
 import pathlib
 from PIL import Image
 import io
+import public_ip as ip
 
 from matplotlib import pyplot as plt
 
@@ -570,5 +571,19 @@ def send_best_set_history_graph(message):
         bot.reply_to(message, str(error))
         return None
     
+
+
+@bot.message_handler(commands=["get_ip"])
+def send_best_set_history_graph(message):
+    # message is in the following format:
+    # (
+    #   command : '/get_ip'
+    # )
+
+    if message.from_user.id == 62435438:
+        bot.reply_to(message, str(ip.get()))
+    else:
+        bot.reply_to(message, "You don't have that permission")
+
 
 bot.infinity_polling()
