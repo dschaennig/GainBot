@@ -354,7 +354,7 @@ def send_exc_history_graph(message):
     # (
     #   command : '/show'
     #   string  : '<exercise_abbreviation>'
-    #   integer : <number of days> (optional)
+    #   integer : <number of sets> (optional)
     # )
     contents = message.text.split(' ')
 
@@ -450,7 +450,7 @@ def send_best_set_history_graph(message):
     # (
     #   command : '/show_best'
     #   string  : '<exercise_abbreviation>'
-    #   integer : <number of days> (optional)
+    #   integer : <number of sets> (optional)
     # )
     contents = message.text.split(' ')
 
@@ -589,5 +589,79 @@ def send_best_set_history_graph(message):
     else:
         bot.reply_to(message, "You don't have that permission")
 
+
+
+@bot.message_handler(commands=["get"])
+def send_exc_history_graph(message):
+    # message is in the following format:
+    # (
+    #   command : '/get'
+    #   string  : '<exercise_abbreviation>'
+    #   integer : <number of sets> (optional)
+    # )
+    contents = message.text.split(' ')
+
+    if len(contents) == 2:
+        amount_of_days = -1
+    elif len(contents)== 3:
+        try:
+            amount_of_days = int(float(contents[2]))
+        except:
+            bot.reply_to(message, "You have given me something other than a number.\n" +
+                "Please give me a number for how many of the past set logs you want to see as a graph or give me nothing to use all logs :)")
+            return None
+    else:
+        bot.reply_to(message, "You did not use that command correctly. Please use the correct format. Use /help to see the correct format for this command.")
+        return None
+    
+    if contents[1] not in list(exercises.keys()):
+        bot.reply_to(message, "Sorry, the given exercise is not in my databank :(\n\n"+
+            "To view all available exercises, use the /exercises command!")
+        return None
+    this_exercise = contents[1]
+    
+    if not pathlib.Path("./user_data/" + str(message.from_user.id) + ".json").is_file():
+        bot.reply_to(message, "You have not created a user file yet. Either track a lift or your bodyweight once to create a user file.\n" + 
+            "For help with that, use the /help command to see your options :)")
+        return None
+    
+    user_file = open('./user_data/' + str(message.from_user.id) + '.json', 'r')
+    user_json = json.load(user_file)
+    all_sets = user_json['sets']
+    user_file.close()
+
+    if len(list(all_sets.keys())) == 0:
+        bot.reply_to(message, "You have not tracked a set yet. To be able to create a graph of your set progress, you need to track a set first.\n" + 
+            "For help with that, use the /help command to see your options :)")
+        return None
+    
+    # filter for the specific exercise given
+
+    all_sets_list = [all_sets[x] for x in all_sets.keys()]
+
+    chosen_exc_sets = list(filter((lambda x: x['exercise'] == this_exercise), all_sets_list))
+
+    relevant_timestamps = [x['time'] for x in chosen_exc_sets]
+    relevant_timestamps.sort()
+
+    if amount_of_days != -1:
+        relevant_timestamps = relevant_timestamps[ - amount_of_days : ]
+
+    relevant_weights = []
+    relevant_reps = []
+    for this_timestamp in relevant_timestamps:
+        this_weight = list(filter((lambda x: x['time'] == this_timestamp), chosen_exc_sets))[0]
+        relevant_weights.append(this_weight['weight'])
+        relevant_reps.append(this_weight['reps'])
+
+    formatted_timestamps = [ datetime.fromtimestamp(x) for x in relevant_timestamps ]
+
+    reply_text = "Here ist the weight history of this exercise:\n"
+    for index, ts in enumerate(formatted_timestamps):
+        reply_text += "\n" + str(ts) + ":    " + str(relevant_weights[index]) + " kg    " + str(relevant_reps[index]) + " reps"
+
+    bot.reply_to(message, reply_text)
+    return None
+    
 
 bot.infinity_polling()
