@@ -75,6 +75,7 @@
         "lg" : "lunges",
         "blg" : "barbell lunges",
         "dlg" : "dumbbell lunges",
+        "hsq" : "hack squats",
 
         "mc" : "machine crunches",
         "cc" : "cable crunches",
