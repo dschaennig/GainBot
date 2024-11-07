@@ -6,6 +6,12 @@ from PIL import Image
 import io
 import public_ip as ip
 
+from commands.start import start as BOT_start
+from commands.help import help as BOT_help
+from commands.user_id import user_id as BOT_user_id
+from commands.date import date as BOT_date
+
+
 from matplotlib import pyplot as plt
 
 token_file = open("./consts/token.txt", "r")
@@ -28,43 +34,19 @@ bot = telebot.TeleBot(bot_token)
 
 @bot.message_handler(commands=['start'])
 def send_starter(message):
-    bot.reply_to(message, "Welcome to the nice and easy way to track your lifts directly from your phone!\n\n" +
-        "If you ever need help, just me a /help message! :)")
+    BOT_start(bot, message)
     
-
 @bot.message_handler(commands=['help'])
 def send_helper(message):
-    bot.reply_to(message,
-        "Here are all the commands that i know :)\n\n\n" +
-        "/start Gives you a nice little welcome message :)\n\n" +
-        "/help Sends you this message here\n\n" +
-        "/track With this command you track your set to the database! Please use this format:\n" +
-        "`/track <exercise_abbreviation> (kg/lbs) <weight> <repetitions>`\n\n" +
-        "/exercises Shows you all supported exercises in the databank and their abbreviation\n\n" +
-        "/track\\_bw This lets you track your bodyweight with a simple message! Please use this format:\n" +
-        "`/track_bw (kg/lbs) <weight>`\n\n" +
-        "/show\\_bw Shows a graphically illustrated history of your tracked weights. Please use this format:\n" +
-        "`/show_bw <number_of_last_tracked_weigh_ins>`, where the argument is optional. Without argument, I will show your whole history of weigh-ins:)\n\n" +
-        "/show Shows a graphically illustrated history of your tracked sets. Please use this format:\n" + 
-        "`/show <exercise_abbreviation> <number_of_last_tracked_sets>` where the second argument is optional, and without it I will show you all sets :)\n\n" +
-        "/show\\_best Shows a graphically illustrated history of the best sets per day. Please use this format:\n" + 
-        "`/show_best <exercise_abbreviation> <number_of_last_tracked_sets>` where the second argument is optional, and without it I will show you all sets :)\n\n" +
-        "/get Returns your set history with weights and reps as text. Please use this format:\n" +
-        "`/get <exercise_abbreviation> <number_of_last_tracked_sets>` where the second argument is optional, and without it I will show you all sets :)\n\n" +
-        "more commands to be added soon :)",
-        parse_mode="markdown"
-    )
-
+    BOT_help(bot, message)
 
 @bot.message_handler(commands=['user_id'])
 def send_user_id(message):
-    bot.reply_to(message, "This is your Telegram user ID: " + str(message.from_user.id))
-
+    BOT_user_id(bot, message)
 
 @bot.message_handler(commands=['date'])
 def send_user_id(message):
-    date_time = datetime.fromtimestamp(message.date)
-    bot.reply_to(message, "This is the date this message was sent: " + str(message.date) + '\n\n' + date_time.strftime("%d/%m/%Y, %H:%M:%S"))
+    BOT_date(bot, message)
 
 
 @bot.message_handler(commands=['track'])
