@@ -58,6 +58,8 @@
         "rbdl" : "romanian barbell deadlifts",
         "rddl" : "romanian dumbbell deadlifts",
         "rcdl" : "romanian cable deadlifts",
+        "bjc" : "barbell jefferson curls",
+        "cjc" : "cable jefferson curls",
         "bsq" : "barbell squats",
         "bfsq" : "barbell front squats",
         "dsq" : "dumbbell squats",
@@ -78,6 +80,7 @@
         "blg" : "barbell lunges",
         "dlg" : "dumbbell lunges",
         "hsq" : "hack squats",
+        "hss" : "hack squat sissy squats", 
 
         "mc" : "machine crunches",
         "cc" : "cable crunches",
