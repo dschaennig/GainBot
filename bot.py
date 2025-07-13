@@ -638,11 +638,11 @@ def send_exc_history_graph(message):
         relevant_weights.append(this_weight['weight'])
         relevant_reps.append(this_weight['reps'])
 
-    formatted_timestamps = [ datetime.fromtimestamp(x) for x in relevant_timestamps ]
+    formatted_timestamps = [ datetime.fromtimestamp(x).strftime("%Y %m %d") for x in relevant_timestamps ]
 
-    reply_text = "Here ist the weight history of this exercise:\n"
+    reply_text = "Here ist the weight history of " + exercises[this_exercise] + ":\n"
     for index, ts in enumerate(formatted_timestamps):
-        reply_text += "\n" + str(ts) + ":    " + str(relevant_weights[index]) + " kg    " + str(relevant_reps[index]) + " reps"
+        reply_text += "\n" + str(ts) + ":    " + str(relevant_weights[index]) + " kg  " + str(relevant_reps[index]) + " reps"
 
     bot.reply_to(message, reply_text)
     return None

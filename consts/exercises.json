@@ -6,7 +6,7 @@
         "dip" : "dumbbell incline press",
         "dips" : "dips",
         "cf" : "cable flys",
-        "df" : "dumbell flys",
+        "df" : "dumbbell flys",
         "icf" : "incline cable flys",
         "dcf" : "decline cable flys",
         "dsp" : "dumbbell shoulder press",
@@ -89,6 +89,9 @@
         "llr" : "laying leg raises",
         "wsu" : "weighted situps",
         "ibbe" : "incline bench back extensions",
-        "ibsb" : "incline bench side bends"
+        "ibsb" : "incline bench side bends",
+        "fp" : "face pulls",
+        "cmf" : "chest machine flys",
+        "cmp" : "chest machine presses"
     }
 }
