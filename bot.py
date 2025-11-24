@@ -152,7 +152,9 @@ def add_exercise_to_db(message):
     json.dump(new_user_data, user_file, indent=4)
     user_file.close()
 
-    bot.reply_to(message, "This set of " + exercises[exercise] + " for " + str(reps) + " reps with " + str(weight) + unit + " was added to your profile! Good work!")
+    date_time = datetime.fromtimestamp(message.date)
+    bot.reply_to(message, "This set of " + exercises[exercise] + " for " + str(reps) + " reps with " + str(weight) + unit +\
+        " at " + date_time.strftime("%d/%m/%Y, %H:%M:%S") + " was added to your profile! Good work!")
 
 
 @bot.message_handler(commands=["track_bw"])
